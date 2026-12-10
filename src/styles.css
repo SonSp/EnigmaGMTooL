@@ -1,0 +1,210 @@
+@import "tailwindcss";
+
+/* ── 主题变量 ── */
+:root {
+  color-scheme: dark;
+  --card: #111823;
+  --side: #0d131b;
+  --page: #0b0f14;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.12);
+  --inset: rgba(0, 0, 0, 0.3);
+  --text: #e6edf3;
+  --scroll: #263242;
+}
+
+.theme-light {
+  color-scheme: light;
+  --card: #ffffff;
+  --side: #eef0f4;
+  --page: #f6f7f9;
+  --line: rgba(15, 23, 42, 0.09);
+  --line-strong: rgba(15, 23, 42, 0.16);
+  --inset: rgba(15, 23, 42, 0.06);
+  --text: #1f2937;
+  --scroll: #c6cedb;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: -apple-system, "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+  background: var(--page);
+  color: var(--text);
+  user-select: none;
+  overflow: hidden;
+}
+
+/* 日志区允许选中复制 */
+.selectable {
+  user-select: text;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--scroll);
+  border-radius: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ── 浅色主题下的可读性修正 ── */
+.theme-light .text-slate-100 {
+  color: #0f172a;
+}
+.theme-light .text-slate-200 {
+  color: #1f2937;
+}
+.theme-light .text-slate-300 {
+  color: #334155;
+}
+.theme-light .text-slate-400 {
+  color: #556074;
+}
+.theme-light .text-slate-500 {
+  color: #6b7280;
+}
+.theme-light .text-slate-600 {
+  color: #7c8798;
+}
+
+.theme-light .bg-white\/6 {
+  background-color: rgba(15, 23, 42, 0.04);
+}
+.theme-light .bg-white\/8 {
+  background-color: rgba(15, 23, 42, 0.06);
+}
+.theme-light .bg-white\/12 {
+  background-color: rgba(15, 23, 42, 0.1);
+}
+.theme-light .bg-white\/14 {
+  background-color: rgba(15, 23, 42, 0.12);
+}
+.theme-light .hover\:bg-white\/6:hover {
+  background-color: rgba(15, 23, 42, 0.05);
+}
+.theme-light .hover\:bg-white\/8:hover {
+  background-color: rgba(15, 23, 42, 0.07);
+}
+.theme-light .hover\:bg-white\/14:hover {
+  background-color: rgba(15, 23, 42, 0.11);
+}
+
+.theme-light .bg-black\/25,
+.theme-light .bg-black\/30,
+.theme-light .bg-black\/35,
+.theme-light .bg-black\/40 {
+  background-color: rgba(15, 23, 42, 0.06);
+}
+
+.theme-light .border-white\/8,
+.theme-light .border-white\/10,
+.theme-light .border-white\/12,
+.theme-light .border-white\/25,
+.theme-light .border-white\/30 {
+  border-color: var(--line-strong);
+}
+
+.theme-light .text-emerald-300 {
+  color: #047857;
+}
+.theme-light .text-amber-300\/90,
+.theme-light .text-amber-400\/90,
+.theme-light .text-amber-400\/70 {
+  color: #b45309;
+}
+.theme-light .text-amber-200\/70,
+.theme-light .text-amber-200\/80 {
+  color: #92400e;
+}
+.theme-light .text-rose-300,
+.theme-light .text-rose-400 {
+  color: #b91c1c;
+}
+.theme-light .bg-black\/70 {
+  background-color: rgba(15, 23, 42, 0.35);
+}
+
+/* ── 浅色模式补充：按钮/标签对比度（sky 系、白/黑蒙层各档）── */
+.theme-light .text-sky-200 {
+  color: #075985;
+}
+.theme-light .text-sky-300 {
+  color: #0369a1;
+}
+.theme-light .bg-sky-500\/15 {
+  background-color: #e0f2fe;
+}
+.theme-light .bg-sky-500\/20 {
+  background-color: #e0f2fe;
+}
+.theme-light .hover\:bg-sky-500\/30:hover {
+  background-color: #bae6fd;
+}
+.theme-light .border-sky-400\/40 {
+  border-color: #7dd3fc;
+}
+
+.theme-light .bg-white\/5 {
+  background-color: rgba(15, 23, 42, 0.035);
+}
+.theme-light .hover\:bg-white\/5:hover {
+  background-color: rgba(15, 23, 42, 0.05);
+}
+
+.theme-light .bg-black\/20 {
+  background-color: rgba(15, 23, 42, 0.045);
+}
+.theme-light .bg-black\/70 {
+  background-color: rgba(15, 23, 42, 0.35);
+}
+
+.theme-light .bg-emerald-500\/15 {
+  background-color: #d1fae5;
+}
+.theme-light .bg-emerald-500\/10 {
+  background-color: #ecfdf5;
+}
+.theme-light .bg-emerald-500\/5 {
+  background-color: #f0fdf4;
+}
+.theme-light .border-emerald-400\/60,
+.theme-light .border-emerald-400\/70 {
+  border-color: #34d399;
+}
+.theme-light .text-emerald-400 {
+  color: #047857;
+}
+
+.theme-light .bg-rose-500\/10 {
+  background-color: #ffe4e6;
+}
+.theme-light .border-rose-500\/30 {
+  border-color: #fda4af;
+}
+
+.theme-light .bg-amber-950\/10,
+.theme-light .bg-amber-950\/20 {
+  background-color: #fef3c7;
+}
+.theme-light .border-amber-500\/25,
+.theme-light .border-amber-500\/30 {
+  border-color: #fcd34d;
+}
+.theme-light .text-amber-300 {
+  color: #b45309;
+}
+
+/* 浅色下 hover 的高亮底色不要太深 */
+.theme-light .hover\:bg-\[\#16202d\]:hover {
+  background-color: #f1f5f9;
+}

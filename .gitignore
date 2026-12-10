@@ -1,0 +1,24 @@
+# 构建产物
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/
+*.exe
+
+# 运行期
+settings.json
+logs/
+backups/
+ui-crash.log
+*.db
+*.db-wal
+*.db-shm
+*.bak-*
+thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
+
+# 大体积美术包（作为 Release 附件发布，不进仓库）
+assets-art.zip

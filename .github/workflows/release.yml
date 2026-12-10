@@ -1,0 +1,61 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build (frontend + binary)
+        run: npx tauri build --no-bundle
+        env:
+          NODE_OPTIONS: ""
+
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path out | Out-Null
+          Copy-Item src-tauri/target/release/enigma-launcher.exe out/EnigmaGMTooL.exe
+          Copy-Item data out/data -Recurse
+          Copy-Item README.md,README_CN.md,LICENSE out/
+          Compress-Archive -Path out/* -DestinationPath EnigmaGMTooL-windows-x64.zip
+
+      - name: Upload release asset
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: EnigmaGMTooL-windows-x64.zip
+          body: |
+            Windows x64。解压后运行 `EnigmaGMTooL.exe`。
+
+            角色立绘与皮肤图（约 174 MB）请另外下载 `assets-art.zip`，
+            解压到 `data\` 目录（会补上 `data\chars\` 里的文件）。
+
+            Unzip and run `EnigmaGMTooL.exe`. For character artwork, download
+            `assets-art.zip` separately and extract it into the `data` folder.

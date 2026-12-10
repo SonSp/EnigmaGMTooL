@@ -1,0 +1,295 @@
+﻿id,chapter_id,code,name_cn,name_en
+10101,101,1ST-01,恶童坏种,Wretched Brats
+10102,101,,,Dr. Papper
+10103,101,1ST-04,芝加哥营救,Chicago Rescue
+10104,101,1ST-05,利齿与黑酒,Sharpodonty and Black Wine
+10105,101,1ST-06,玫瑰特派,The Rosa Killer
+10106,101,1ST-07,焦树林,Scorched Woods
+10107,101,1ST-08,槲寄生,Druvis III
+10108,101,1ST-09,证券狂欢,Security Carnival
+10109,101,1ST-10,混沌蝴蝶,The Origin Butterfly
+10110,101,1ST-11,全速宝贝,"Charge Baby, Charge!"
+10111,101,1ST-12,餐前甜点,Appetizers
+10112,101,1ST-13,吹笛人,The Rattenfanger
+10113,101,1ST-14,暴雨眼,The Eye of the Storm
+10115,101,1ST-16,天堂使徒,Heaven Apostles
+10120,101,1ST-15,地下密道,Underground Labyrinth
+10121,101,1ST-03,走向新世界,To the New World
+10201,102,2ND-01,客套话,Courtesy
+10202,102,2ND-02,重塑之手,Manus Vindictae
+10203,102,2ND-03,青柑橘,Green Oranges
+10204,102,2ND-04,祛毒剂,Antidote
+10205,102,2ND-05,城市的胃病,City's Gastrosis
+10206,102,2ND-06,不朽的尽头,The End of Immortal
+10207,102,2ND-07,好消息,The Good News
+10208,102,2ND-08,通俗文学,Popular Literature
+10209,102,2ND-09,珠光与弹痕,Pearl and Bullet Hole
+10210,102,2ND-10,美味嚼嚼剂,The Chew-Chew Potion
+10211,102,2ND-11,复方汤药,Polypotion
+10212,102,2ND-12,关于新时代,About the New Era
+10213,102,2ND-13,纪实摄影,Documentary
+10214,102,2ND-14,观赏犬,Puppet
+10215,102,2ND-15,空衣橱,Empty Wardrobe
+10301,103,3RD-01,迦勒底神谕,Chaldean Oracles
+10302,103,3RD-02,青蛙与太妃,Frog and Toffee
+10303,103,3RD-03,被尾随者,Stalkee
+10304,103,3RD-04,新血液,New Blood
+10305,103,3RD-05,深梦境,A Deep Sleep
+10306,103,3RD-06,黑羊之墙,Black Sheep Wall
+10307,103,3RD-07,苏格兰,Scottish
+10308,103,3RD-08,空中来信,Scattered Pamphlets
+10309,103,3RD-09,乔治橡树,George the Oak
+10310,103,3RD-10,啊，船长！,O Captain!
+10311,103,3RD-11,哑巴的自由,Freedom of the Dumb
+10312,103,3RD-12,滚烫的泪水,Burning Tears
+10313,103,3RD-13,一处庭院,A Yard
+10314,103,3RD-14,迷途羔羊,Lost Lambs
+10315,103,3RD-15,另一个未来,The Other Future
+10316,103,3RD-16,雨与新世界,Storm and the New World
+10401,104,4TH-01,旧雨伞,An Old Umbrella
+10402,104,4TH-02,离群者,The Outsider
+10403,104,4TH-03,衣帽架,A Coat Rack
+10404,104,4TH-04,干杯，朋友！,Raise A Glass!
+10405,104,4TH-05,在城堡之内,In the Castle
+10406,104,4TH-06,林地特快,The Forest Express
+10407,104,4TH-07,海盗宣言,The Pirate's Declaration
+10408,104,4TH-08,圆桌的两侧,Both Sides of the Table
+10409,104,4TH-09,踟蹰之犬,A Wandering Dog
+10410,104,4TH-10,夜间航行,Sailing at Night
+10411,104,4TH-11,甜苹果,A Sweet APPLe
+10412,104,4TH-12,一封来信,A Letter
+10413,104,4TH-13,闪烁的红,Flashing Red
+10414,104,4TH-14,胜负手,All-or-Nothing
+10415,104,4TH-15,自灰烬中,From the Ashes
+10416,104,4TH-16,击球点,Contact Point
+10417,104,4TH-17,暗处的回声,Echoes in the Dark
+10418,104,4TH-18,幼犬的道路,Road of a Puppy
+10419,104,4TH-19,棋盘一角,A Corner of the Board
+10420,104,4TH-20,草坪午餐,Picnic on the Lawn
+10421,104,4TH-21,好天气,Good Weather
+10422,104,4TH-22,归巢的鸟群,Returning Birds
+10423,104,4TH-23,今时往日,Old Days Once More
+10501,105,5TH-01,小心行船,Bon Voyage
+10502,105,5TH-02,藏宝地,Treasure Hunt
+10503,105,5TH-03,压箱底,Treasure Box
+10504,105,5TH-04,出航日,Time to Set Sail
+10505,105,5TH-05,坏钟表,The Watch Losing Time
+10506,105,5TH-06,数字王国,Kingdom of Numbers
+10507,105,5TH-07,豆子罐头,Canned Beans
+10508,105,5TH-08,旧诫言,Ancient Rules
+10509,105,5TH-09,噤声之席,Silent Meeting
+10510,105,5TH-10,海盗的数学,The Pirate's Proof
+10511,105,5TH-11,尺的援助,The Ruler's Help
+10512,105,5TH-12,雀鸟的行径,Route of a Bird
+10513,105,5TH-13,轴心的点,The Middle of the Axis
+10514,105,5TH-14,和平的枷锁,Chain of Peace
+10515,105,5TH-15,群聚的鸟,Convergent Birds
+10516,105,5TH-16,雨日钟声,Sound the Alarm
+10517,105,5TH-17,无归的船,The Empty Ship
+10518,105,5TH-18,洞穴之外,Outside the Cave
+10519,105,5TH-19,逆行的舟,The Upstream Boat
+10520,105,5TH-20,探寻者,The Truth Seeker
+10521,105,,,Invaders in Black
+10601,106,6TH-01,绿匕首,Razor in Green
+10602,106,6TH-02,进行曲,Drums of March
+10603,106,6TH-03,叉子与蛋糕,Fork and Torte
+10604,106,6TH-04,分离派之家,Secession Building
+10605,106,6TH-05,游灵派对,A Bad Seance
+10606,106,6TH-06,是，首相！,"Yes, Prime Minister"
+10607,106,6TH-07,公正的决斗,"A \""Fair\"" Duel"
+10608,106,6TH-08,镜面与提灯,Mirror and Lantern
+10609,106,6TH-09,门与门之间,Between the Doors
+10610,106,6TH-10,内窥镜,The Mind's Endoscope
+10611,106,6TH-11,独幕剧,One-Act Play
+10612,106,6TH-12,艺术沙龙,Art Exhibit
+10613,106,6TH-13,岛,The Island
+10614,106,6TH-14,费切尔怪鸟,Fitcher's Bird
+10615,106,6TH-15,重燃灯火时,With Hope Rekindled
+10616,106,6TH-16,林间旅途,Quest in the Woods
+10617,106,6TH-17,艺术至上,Art Above All
+10618,106,6TH-18,唯有喝彩之声,Only Applause
+10619,106,6TH-19,浪潮的重逢,The Clashing Tides
+10620,106,6TH-20,战争与和平,War and Peace
+10621,106,6TH-21,回旋镖,Double Cross
+10622,106,6TH-22,空白页,Finished Page
+10623,106,6TH-23,汉赛尔与格蕾特,Hansel and Gretel
+10624,106,6TH-24,今夜星光灿烂,E lucevan le stelle
+10701,107,7TH-01,对角线中,The Secret of the Diagonal
+10702,107,7TH-02,蓝与灰,The Blue and the Grey
+10703,107,7TH-03,石钟之下,Bring the Gavel Down
+10704,107,7TH-04,证明的开端,The Beginning of a Proof
+10705,107,7TH-05,四次方程,Four Cross-Checks
+10706,107,7TH-06,傲慢与偏见,Pride and Prejudice
+10707,107,7TH-07,米诺陶迷宫,Maze of The Minotaur
+10708,107,7TH-08,德尔斐神谕,Oracles at Delphi
+10709,107,7TH-09,不可超越物,Outside the Limits
+10710,107,7TH-10,泥泞路,Returned to the Earth
+10711,107,7TH-11,巨石滚落之刻,The Rolling Boulder
+10712,107,7TH-12,豆子派对,The Party of Beans
+10713,107,7TH-13,艺术浪潮,The Wave of Art
+10714,107,7TH-14,干沙粒,A Sandstorm in a Room
+10715,107,7TH-15,前行者,The Pioneers
+10716,107,7TH-16,水流的引线,To Open the Flood Gates
+10717,107,7TH-17,雨幕演说,"The \""Storm\"" Speech"
+10718,107,7TH-18,万物皆数,Numbers in Everything
+10719,107,7TH-19,双行道,The Fork in the Road
+10720,107,7TH-20,古希腊悲剧,A Greek Tragedy
+10721,107,7TH-21,手影戏,A Homage Paid
+10722,107,7TH-22,致传道者,The Ones Who Pray
+10723,107,7TH-23,碑文辞书,The Rosetta Stone
+10724,107,7TH-24,历史的回环,The Cycle of History
+10725,107,7TH-25,最初的圆,The First Circle
+10726,107,7TH-26,银镜与纱幕,Mirror and Curtains
+10727,107,7TH-27,酒神颂,Hymnus Ad Bacchum
+10728,107,7TH-28,数轴的两端,The Two Numbers
+10729,107,7TH-29,伞与结,The Umbrella and the Knot
+10730,107,7TH-30,谢幕词,"And Now, the Curtain Call"
+10801,108,8TH-01,此即正义,Unshakable Justice
+10802,108,8TH-02,框中旧影,A New Photo of an Old Friend
+10803,108,8TH-03,牛头人身怪,The Minotaur
+10804,108,8TH-04,离岸流,Riptide
+10805,108,8TH-05,地狱之船,Waterway to Hell
+10806,108,8TH-06,杰出演员,Tender Pretender
+10807,108,8TH-07,无端指控,False Accusations
+10808,108,8TH-08,河上的生与死,On the Margins of Life and Death
+10809,108,8TH-09,惊情三百年,Aged Like Fine Wine
+10810,108,8TH-10,白色航船,Boarding the White Ship
+10811,108,8TH-11,圣保罗舞曲,Sao Paulo Bossa Nova
+10812,108,8TH-12,“平安夜”,"\""Silent Night, Holy Night\"""
+10813,108,8TH-13,粉红河豚,Boto Cor-de-Rosa
+10814,108,8TH-14,无眠之人,The Sleepless Man
+10815,108,8TH-15,北地骏鹰,The Northern Falcon
+10816,108,8TH-16,“重逢日”,"\""Family Reunion\"""
+10817,108,8TH-17,离群的黑羊,The Black Lamb
+10818,108,8TH-18,台风眼,Eye of the Hurricane
+10819,108,8TH-19,赌局,The Gamble
+10820,108,8TH-20,亲爱的你,"Farewell, Pera"
+10821,108,8TH-21,原爆点,Ground Zero
+10822,108,8TH-22,西风咆哮,The Roaring Forties
+10823,108,8TH-23,谢幕演出,The Final Curtain
+10824,108,8TH-24,独角戏,Monologues
+10901,109,9TH-01,开篇,Prologue
+10902,109,9TH-02,实质与环,More than Circles
+10903,109,9TH-03,岁月遗忘之地,The Place That Time Forgot
+10904,109,9TH-04,科马拉流浪记,Comala's Callers
+10905,109,9TH-05,美洲神话,A Latin American Fable
+10906,109,9TH-06,生者的幻影,Shadows of the Living
+10907,109,9TH-07,激情与谵妄,Passion and Delirium
+10908,109,9TH-08,蛛丝网,The Spider's Web
+10909,109,9TH-09,全景中央,The Central Tower
+10910,109,9TH-10,费洛蒙漩涡,The Ant Mill
+10911,109,9TH-11,先知、宇宙、造就,"Soothsayer, Worldmaker"
+10912,109,9TH-12,台前，幕后,Behind the Operating Curtain
+10913,109,9TH-13,迷宫的主人,Master of the Labyrinth
+10914,109,9TH-14,镜子与面具,The Mask in the Mirror
+10915,109,9TH-15,阿莱夫,Aleph
+10916,109,9TH-16,虚构的界限,The Boundary of Fiction
+10917,109,9TH-17,往昔的幽灵,Ghosts of the Past
+10918,109,9TH-18,愚人颂,In Praise of Folly
+10919,109,9TH-19,科马拉诸相,Aspects of Madness
+10920,109,9TH-20,灰烬安放地,In the Place of My Ashes
+11001,110,10TH-01,序·致新年,Annum Novum Faustum et Beatum
+11002,110,10TH-02,古舟子咏,The Rime of the Ancient Mariner
+11003,110,10TH-03,冰中苦旅,An Icy Road
+11004,110,10TH-04,引路人,My Travel Companions
+11005,110,10TH-05,布鲁图斯在呢喃,"Et tu, Brute?"
+11006,110,10TH-06,一路平安,Safe Driving
+11007,110,10TH-07,闪耀的白日,Under Glaring Light
+11008,110,10TH-08,世界上最糟糕的旅行,The Worst Journey in the World
+11009,110,10TH-09,愚人与女祭司,The Fool and the High Priestess
+11010,110,10TH-10,荒野的呼唤,The Call of the Wild
+11011,110,10TH-11,雪上足迹,Des pas sur la neige
+11012,110,10TH-12,拉普拉斯式希望,Just Another Laplace Experiment
+11013,110,10TH-13,九重城,The Nine-Layered City
+11014,110,10TH-14,我亲爱的,My Dear Siblings
+11015,110,10TH-15,疯人之口,In the Mouth of Madness
+11016,110,10TH-16,破碎的乐土,The Broken Land of Bliss
+11017,110,10TH-17,弥涅尔瓦的侍女,The Owl of Minerva
+11018,110,10TH-18,致云雀,To a Skylark
+11019,110,10TH-19,旧路新程,"Same Road, Different Destinations"
+11020,110,10TH-20,人间的线,The Weaving of Our Pasts
+11021,110,10TH-21,朝圣于来时路,The Way I Came
+11022,110,,,By Their Untainted Blood
+11023,110,10TH-23,有一位救世主,And Then Came the Savior
+11024,110,10TH-24,对岸,The Other Bank of the River
+11025,110,10TH-25,启示录变相,Apocalypsis cum figuris
+11101,111,11TH-01,洪水之后,After the Flood
+11102,111,11TH-02,旧军靴,Old Boots
+11103,111,11TH-03,鹰喙,Battle of the Birds
+11104,111,11TH-04,灰蓝色,Grayish Blue
+11105,111,11TH-05,野菊花,Chrysanthemum
+11106,111,11TH-06,反战宣言,A Push for Peace
+11107,111,11TH-07,人的样貌,Under the Veil
+11108,111,11TH-08,生命的半途,Death of the Young
+11109,111,11TH-09,交汇地,Paths Crossed
+11110,111,11TH-10,不洁之路,Devil's Work
+11111,111,11TH-11,血污与伤痕,Wounds and Scars
+11112,111,11TH-12,破碎的尖拱,A Fractured Sanctuary
+11113,111,11TH-13,和平的价码,Concessions for Peace
+11114,111,11TH-14,两磅糖,Two Pounds of Sugar
+11115,111,11TH-15,回信,Send-off
+11116,111,11TH-16,未完成的布道,An Unfulfilled Prophecy
+11117,111,11TH-17,沉默的风轮,Serenity on the Wind
+11118,111,11TH-18,停火协定,The Armistice
+11119,111,11TH-19,未至的终结,A False Dawn
+11120,111,11TH-20,地狱之门,Gates of Hell
+11121,111,11TH-21,一小时的政治,1-Hour Politics
+11122,111,11TH-22,硫磺火,Brimstone and Fire
+11123,111,11TH-23,赦免令,The Pardon
+11124,111,11TH-24,山,The Hill
+11201,112,12TH-01,河岸静悄悄,Quiet is the River Bank
+11202,112,12TH-02,永恒的秋天,The Eternal Autumn
+11203,112,12TH-03,交汇口,Intersection
+11204,112,12TH-04,寂静所笼罩的,Beneath the Silence
+11205,112,12TH-05,陌生的目光,Strange Gazes
+11206,112,12TH-06,一个儿子的自白,A Son's Confession
+11207,112,12TH-07,河流两岸,Both Sides of the River
+11208,112,12TH-08,谈判者，审判者,The Negotiators and the Judge
+11209,112,12TH-09,白夜,White Night
+11210,112,12TH-10,时代遗物,Legacy of the Era
+11211,112,12TH-11,赫克托耳宣言,The Defender's Oath
+11212,112,12TH-12,生活与命运,Life and Fate
+11213,112,12TH-13,诀别书,Farewell Letter
+11214,112,12TH-14,远征前夜,The Night Before War
+11215,112,12TH-15,指尖的灰烬,Dust Between Fingers
+11216,112,12TH-16,怜悯之心,Mercy
+11217,112,12TH-17,骑兵们,The Cavalry
+11218,112,12TH-18,灰色马,The Pale Horse
+11219,112,12TH-19,牺牲简报,Casualty Report
+11220,112,12TH-20,最后的防线,The Last Defense
+11221,112,12TH-21,将军与他的部下们,The Admiral and His Men
+11222,112,12TH-22,顿河悲歌,Elegy for the Don
+11223,112,12TH-23,遥远的路程,The Long Road Ahead
+11224,112,12TH-24,启程日,The Day of Departure
+11225,112,12TH-25,罪与罚,Crime and Punishment
+11301,113,13TH-01,清算,Reckoning Time
+11302,113,13TH-02,返校日,Homecoming Day
+11303,113,13TH-03,出逃计划,Escape Plan
+11304,113,13TH-04,黑箱研究员,The Cube Researchers
+11305,113,13TH-05,石鸽,Stone Doves
+11306,113,13TH-06,烧焦的羽毛,Burned Feathers
+11307,113,13TH-07,毕业生们,The Alumni
+11308,113,13TH-08,落石路,Bumpy Roads
+11309,113,13TH-09,程序正义,Rules Are Rules
+11310,113,13TH-10,应急策略,Emergency Measures
+11311,113,13TH-11,歧路,A Hard Choice
+11312,113,13TH-12,变形术学徒,The Shapeshifter
+11313,113,13TH-13,荆棘树,Thorny Thicket
+11314,113,13TH-14,荒漠,Vacuum of Arcanum
+11315,113,13TH-15,,Behind the Door
+11316,113,13TH-16,雪盲症,Overexposed
+11317,113,13TH-17,黯然的火,The Hope in Her Heart
+11318,113,13TH-18,黑羊群之歌,Song of the Black Sheep
+11319,113,13TH-19,护身符,Amulets
+11320,113,13TH-20,命运的一截,A Peek into Fate
+11321,113,13TH-21,白色方尖碑,The White Tower
+11322,113,13TH-22,鸽子的愿望,Wishing for Peace
+11323,113,13TH-23,寂寞的和平,Peace and Loss
+11324,113,13TH-24,报偿,Her Reward
+11325,113,13TH-25,在传说的远方,The Legendary Hermitage
+31001,310,5SP-01,友好会晤,Lovely Meeting
+31002,310,5SP-02,湿透的科学,Soaked Science
+31003,310,5SP-03,通天之塔,Tower of Babel
+31004,310,5SP-04,白日航船,Divination in the Day
+31005,310,5SP-05,缄默的悼词,The Lament in Silence
+31006,310,5SP-06,新航向,New Direction
