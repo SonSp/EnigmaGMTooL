@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+﻿import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { invoke, convertFileSrc } from "@tauri-apps/api/core";
 import { t, tf, tCat, setLang, type Lang } from "./i18n";
 
@@ -31,7 +31,21 @@ type Chapter = { id: number; name: string };
 type Episode = { id: number; chapterId: number; name: string };
 type MatType = { type: number; name: string };
 type MatItem = { type: number; id: number; name: string; rawName: string; rare: number };
-type Hero = { id: number; name: string; level: number; resonance: number; portraitLevel: number; destinyRank: number; rank: number };
+type HeroRank = { rank: number; levelOffset: number; maxLevel: number };
+type Hero = {
+  id: number;
+  name: string;
+  level: number;
+  resonance: number;
+  portraitLevel: number;
+  destinyRank: number;
+  destinyStone: number;
+  rank: number;
+  ranks: HeroRank[];
+  maxEditableResonance: number;
+  maxDestinyRank: number;
+  destinyStones: { id: number; name: string; unlocked: boolean }[];
+};
 type BatchResult = { command: string; retcode: number; message: string };
 
 type DexItem = {
@@ -298,7 +312,7 @@ export default function App() {
   const [ownedHeroes, setOwnedHeroes] = useState<Hero[]>([]);
   const [inv, setInv] = useState<Inventory | null>(null);
   const [onlyOwned, setOnlyOwned] = useState(false);
-  const [heroEdit, setHeroEdit] = useState<Record<number, { level?: string; rank?: string; reso?: string; portrait?: string; destiny?: string }>>({});
+  const [heroEdit, setHeroEdit] = useState<Record<number, { level?: string; rank?: string; reso?: string; portrait?: string; destiny?: string; destinyRank?: string; stone?: string }>>({});
 
   // 图鉴
   const [items, setItems] = useState<DexItem[]>([]);
@@ -929,31 +943,65 @@ export default function App() {
   };
 
   // ── 角色修改 ──
-  const submitHeroEdit = (h: Hero) => {
+  /** 洞悉档位定义（来自 /api/heroes 的 ranks，levelOffset + 显示等级 = 数据库 level） */
+  const rankOf = (h: Hero, rank: number) => h.ranks?.find((r) => r.rank === rank) ?? h.ranks?.[0];
+  /** API 的 level 已经是「显示等级」，写库时才需要加 levelOffset */
+  const dispLevelOf = (h: Hero) => Math.max(1, h.level);
+
+  const submitHeroEdit = (h: Hero, mode: "set" | "materials" = "set") => {
     const e = heroEdit[h.id] ?? {};
+    const targetRank = Number(e.rank ?? h.rank);
+    const rk = rankOf(h, targetRank);
+    const dispLv = Number(e.level ?? dispLevelOf(h));
+    const dbLevel = (rk?.levelOffset ?? 0) + dispLv;
+    const reso = Number(e.reso ?? h.resonance);
+    const portrait = Number(e.portrait ?? h.portraitLevel);
+    const name = charById[String(h.id)]?.name_cn || h.name;
     const cmds: string[] = [];
     const lines: string[] = [];
-    if (e.level && Number(e.level) !== h.level) {
-      cmds.push(`hero level ${h.id} ${e.level}`);
-      lines.push(`${charById[String(h.id)]?.name_cn || h.name}: ${t("acc.level")} ${h.level} → ${e.level}`);
-    }
-    if (e.reso && Number(e.reso) !== h.resonance) {
-      cmds.push(`hero resonance ${h.id} ${e.reso}`);
-      lines.push(`${charById[String(h.id)]?.name_cn || h.name}: ${t("acc.reso")} ${h.resonance} → ${e.reso}`);
-    }
-    if (e.portrait !== undefined && e.portrait !== "" && Number(e.portrait) !== h.portraitLevel) {
-      cmds.push(`hero portrait ${h.id} ${e.portrait}`);
-      lines.push(`${charById[String(h.id)]?.name_cn || h.name}: ${t("acc.portrait")} ${h.portraitLevel} → ${e.portrait}`);
-    }
-    if (e.destiny !== undefined && e.destiny !== "" && Number(e.destiny) !== h.destinyRank) {
-      cmds.push(`hero destiny ${h.id} ${e.destiny}`);
-      lines.push(tf("acc.destinyLine", { name: charById[String(h.id)]?.name_cn || h.name, id: String(e.destiny) }));
+
+    const wantDestiny = Number(e.destinyRank ?? h.destinyRank) || 0;
+    const wantStone = Number(e.stone ?? h.destinyStone) || 0;
+
+    if (mode === "materials") {
+      // 有狂想的角色带上 destinyRank / stoneId，让它把狂想材料一并补足
+      const destinyArgs =
+        h.maxDestinyRank > 0 && wantDestiny >= 1 ? ` ${wantDestiny} ${wantStone}` : "";
+      cmds.push(`hero upgrade materials ${h.id} ${dbLevel} ${reso}${destinyArgs}`);
+      lines.push(`${name}: ${t("acc.fillHint")}`);
+      lines.push(
+        `洞悉 ${targetRank} / Lv${dispLv} / ${t("acc.reso")} ${reso}` +
+          (destinyArgs ? ` / ${t("acc.destiny")} ${wantDestiny}` : ""),
+      );
+    } else {
+      if (dbLevel !== h.level) {
+        cmds.push(`hero level ${h.id} ${dbLevel}`);
+        lines.push(`${name}: ${t("acc.level")} ${dispLevelOf(h)} → ${dispLv}（洞悉 ${targetRank}）`);
+      }
+      if (reso !== h.resonance) {
+        cmds.push(`hero resonance ${h.id} ${reso}`);
+        lines.push(`${name}: ${t("acc.reso")} ${h.resonance} → ${reso}`);
+      }
+      if (portrait !== h.portraitLevel) {
+        cmds.push(`hero portrait ${h.id} ${portrait}`);
+        lines.push(`${name}: ${t("acc.portrait")} ${h.portraitLevel} → ${portrait}`);
+      }
+      if (h.maxDestinyRank > 0 && wantStone !== h.destinyStone) {
+        cmds.push(`hero destiny ${h.id} ${wantStone}`);
+        lines.push(
+          tf("acc.stoneLine", {
+            name,
+            from: String(h.destinyStone || 0),
+            to: String(wantStone),
+          }),
+        );
+      }
     }
     if (cmds.length === 0) return pushGmLog(t("log.noChange"));
     ask({
       title: tf("dlg.editHero", { uid }),
       lines,
-      warn: t("dlg.heroWarn"),
+      warn: mode === "materials" ? t("acc.fillHint") : t("dlg.heroWarn"),
       commands: cmds,
       onDone: async () => {
         setHeroEdit((prev) => ({ ...prev, [h.id]: {} }));
@@ -968,7 +1016,7 @@ export default function App() {
       <aside className="flex w-40 shrink-0 flex-col gap-1 border-r border-[var(--line)] bg-[var(--side)] p-3">
         <div className="mb-3 px-1">
           <div className="text-sm font-semibold tracking-tight">{t("app.name")}</div>
-          <div className="text-[10px] text-slate-500">v0.1.0</div>
+          <div className="text-[10px] text-slate-500">v0.1.1</div>
         </div>
         {(
           [
@@ -1513,7 +1561,8 @@ export default function App() {
                   {t("psy.viewDex")}
                 </Chip>
                 <Chip active={psyView === "mine"} onClick={() => { setPsyView("mine"); loadInv(); }}>
-                  {t("psy.viewMine")} {inv ? `(${inv.psy_owned.length})` : ""}
+                  {t("psy.viewMine")}{" "}
+                  {inv ? `(${inv.psy_owned.filter((x) => x.equip_id !== 1000 && x.equip_id !== 1001).length})` : ""}
                 </Chip>
                 <span className="mx-1 h-4 w-px bg-white/10" />
                 <Chip active={pRare === 0} onClick={() => setPRare(0)}>{t("common.allStars")}</Chip>
@@ -1580,7 +1629,7 @@ export default function App() {
             {psyView === "mine" && (
               <Card className="p-0">
                 <div className="max-h-[58vh] overflow-auto">
-                  {(inv?.psy_owned ?? []).filter((x) => psy.some((p) => Number(p.id) === x.equip_id)).map((it) => {
+                  {(inv?.psy_owned ?? []).filter((x) => x.equip_id !== 1000 && x.equip_id !== 1001 && psy.some((p) => Number(p.id) === x.equip_id)).map((it) => {
                     const meta = psy.find((p) => Number(p.id) === it.equip_id);
                     const nm = meta ? dn(meta.name_cn, meta.name_en) : `#${it.equip_id}`;
                     const maxed = it.level >= 60 && it.break_lv >= 5;
@@ -1775,22 +1824,100 @@ export default function App() {
                         <div className="text-[10px] text-slate-500">id {h.id}</div>
                       </div>
                       <div className="shrink-0 text-[11px] text-slate-400">
-                        Lv<b className="text-slate-200">{h.level}</b> · <span title={t("acc.insightRange")}>{t("acc.insight")}</span>{" "}
-                        <b className="text-slate-200">{Math.max(0, h.rank - 1)}</b> · {t("acc.reso")}{" "}
-                        <b className="text-slate-200">{h.resonance}</b> · {t("acc.portrait")}
+                        Lv<b className="text-slate-200">{dispLevelOf(h)}</b>/{rankOf(h, h.rank)?.maxLevel ?? "?"} ·{" "}
+                        {t("acc.rank")} <b className="text-slate-200">{h.rank}</b> · {t("acc.reso")}{" "}
+                        <b className="text-slate-200">{h.resonance}</b> · {t("acc.portrait")}{" "}
                         <b className="text-slate-200">{h.portraitLevel}</b>
                       </div>
-                      <div className="ml-auto flex items-center gap-2">
+                      <div className="ml-auto flex items-center gap-1.5">
+                        <label className="text-[10px] text-slate-500">{t("acc.rank")}</label>
+                        <select
+                          className={`${numCls} !w-16`}
+                          value={e.rank ?? String(h.rank)}
+                          onChange={(ev) =>
+                            setHeroEdit((p) => ({ ...p, [h.id]: { ...p[h.id], rank: ev.target.value, level: "" } }))
+                          }>
+                          {(h.ranks ?? [])
+                            .filter((r) => r.rank >= h.rank)
+                            .map((r) => (
+                              <option key={r.rank} value={r.rank}>
+                                {r.rank}
+                              </option>
+                            ))}
+                        </select>
                         <label className="text-[10px] text-slate-500">{t("acc.level")}</label>
-                        <input className={numCls} value={e.level ?? ""} placeholder={String(h.level)}
-                          onChange={(ev) => setHeroEdit((p) => ({ ...p, [h.id]: { ...p[h.id], level: ev.target.value.replace(/[^\d]/g, "") } }))} />
+                        <select
+                          className={`${numCls} !w-16`}
+                          value={e.level ?? String(Math.min(dispLevelOf(h), rankOf(h, Number(e.rank ?? h.rank))?.maxLevel ?? 60))}
+                          onChange={(ev) => setHeroEdit((p) => ({ ...p, [h.id]: { ...p[h.id], level: ev.target.value } }))}>
+                          {Array.from(
+                            { length: rankOf(h, Number(e.rank ?? h.rank))?.maxLevel ?? 60 },
+                            (_, i) => i + 1,
+                          ).map((lv) => (
+                            <option key={lv} value={lv}>
+                              {lv}
+                            </option>
+                          ))}
+                        </select>
                         <label className="text-[10px] text-slate-500">{t("acc.reso")}</label>
-                        <input className={numCls} value={e.reso ?? ""} placeholder={String(h.resonance)}
-                          onChange={(ev) => setHeroEdit((p) => ({ ...p, [h.id]: { ...p[h.id], reso: ev.target.value.replace(/[^\d]/g, "") } }))} />
+                        <select
+                          className={`${numCls} !w-14`}
+                          value={e.reso ?? String(h.resonance)}
+                          onChange={(ev) => setHeroEdit((p) => ({ ...p, [h.id]: { ...p[h.id], reso: ev.target.value } }))}>
+                          {Array.from({ length: h.maxEditableResonance ?? 15 }, (_, i) => i + 1).map((n) => (
+                            <option key={n} value={n}>
+                              {n}
+                            </option>
+                          ))}
+                        </select>
                         <label className="text-[10px] text-slate-500">{t("acc.portrait")}</label>
-                        <input className={numCls} value={e.portrait ?? ""} placeholder={String(h.portraitLevel)}
-                          onChange={(ev) => setHeroEdit((p) => ({ ...p, [h.id]: { ...p[h.id], portrait: ev.target.value.replace(/[^\d]/g, "") } }))} />
-                        <Btn tone="ghost" className="!px-2 !py-1 text-[11px]" onClick={() => submitHeroEdit(h)}>{t("common.modify")}</Btn>
+                        <select
+                          className={`${numCls} !w-14`}
+                          value={e.portrait ?? String(h.portraitLevel)}
+                          onChange={(ev) => setHeroEdit((p) => ({ ...p, [h.id]: { ...p[h.id], portrait: ev.target.value } }))}>
+                          {Array.from({ length: (h.maxDestinyRank ?? 4) + 1 }, (_, i) => i).map((n) => (
+                            <option key={n} value={n}>
+                              {n}
+                            </option>
+                          ))}
+                        </select>
+                        {h.maxDestinyRank > 0 && (
+                          <>
+                            <label className="text-[10px] text-slate-500">{t("acc.destiny")}</label>
+                            <select
+                              className={`${numCls} !w-14`}
+                              value={e.destinyRank ?? String(h.destinyRank)}
+                              onChange={(ev) =>
+                                setHeroEdit((p) => ({ ...p, [h.id]: { ...p[h.id], destinyRank: ev.target.value } }))
+                              }>
+                              {Array.from({ length: h.maxDestinyRank + 1 }, (_, i) => i).map((n) => (
+                                <option key={n} value={n}>
+                                  {n === 0 ? "—" : n}
+                                </option>
+                              ))}
+                            </select>
+                            <label className="text-[10px] text-slate-500">{t("acc.stone")}</label>
+                            <select
+                              className={`${numCls} !w-24`}
+                              value={e.stone ?? String(h.destinyStone)}
+                              onChange={(ev) =>
+                                setHeroEdit((p) => ({ ...p, [h.id]: { ...p[h.id], stone: ev.target.value } }))
+                              }>
+                              <option value="0">{t("acc.stoneNone")}</option>
+                              {(h.destinyStones ?? []).map((st) => (
+                                <option key={st.id} value={st.id}>
+                                  {st.name.length > 12 ? st.name.slice(0, 12) + "…" : st.name}
+                                </option>
+                              ))}
+                            </select>
+                          </>
+                        )}
+                        <Btn tone="ghost" className="!px-2 !py-1 text-[11px]" onClick={() => submitHeroEdit(h, "materials")}>
+                          {t("acc.fillMaterials")}
+                        </Btn>
+                        <Btn tone="primary" className="!px-2 !py-1 text-[11px]" onClick={() => submitHeroEdit(h, "set")}>
+                          {t("common.modify")}
+                        </Btn>
                       </div>
                     </div>
                   );
