@@ -272,7 +272,7 @@ const DICT: Record<string, Entry> = {
   "acc.countFiltered": { zh: "账号内角色 {n} / {total} 个", en: "{n} / {total} characters" },
   "acc.hint": { zh: "改完点右侧「修改」会先弹二级确认", en: "Editing then “Apply” opens a confirmation" },
   "acc.insight": { zh: "洞悉", en: "Insight" },
-  "acc.insightRange": { zh: "洞悉填 0~3（0 = 未洞悉）", en: "Insight 0–3 (0 = none)" },
+  "acc.insightRange": { zh: "洞悉由服务端按等级自动决定（洞悉0/1/2/3 对应上限 30/40/50/60）", en: "Insight is derived from level by the server (0/1/2/3 → cap 30/40/50/60)" },
   "acc.insightHint": { zh: "洞悉改动需重新进入游戏才能刷新显示", en: "Insight changes need a re-login to refresh" },
   "acc.insightLine": { zh: "{name}: 洞悉 {from} → {to}", en: "{name}: insight {from} → {to}" },
   "acc.level": { zh: "等级", en: "Level" },

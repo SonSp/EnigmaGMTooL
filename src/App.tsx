@@ -949,28 +949,15 @@ export default function App() {
       cmds.push(`hero destiny ${h.id} ${e.destiny}`);
       lines.push(tf("acc.destinyLine", { name: charById[String(h.id)]?.name_cn || h.name, id: String(e.destiny) }));
     }
-    const wantRank = e.rank !== undefined && e.rank !== "" ? Number(e.rank) + 1 : null;
-    const rankChanged = wantRank !== null && wantRank !== h.rank;
-    if (rankChanged) {
-      lines.push(tf("acc.insightLine", { name: charById[String(h.id)]?.name_cn || h.name, from: String(Math.max(0, h.rank - 1)), to: String(e.rank) }));
-    }
-    if (cmds.length === 0 && !rankChanged) return pushGmLog(t("log.noChange"));
+    if (cmds.length === 0) return pushGmLog(t("log.noChange"));
     ask({
       title: tf("dlg.editHero", { uid }),
       lines,
-      warn: t("dlg.heroWarn") + (rankChanged ? "\n" + t("acc.insightHint") : ""),
+      warn: t("dlg.heroWarn"),
       commands: cmds,
       onDone: async () => {
-        if (rankChanged) {
-          try {
-            await invoke("hero_set_rank", { heroId: h.id, playerUid: Number(uid), rank: Number(e.rank) + 1 });
-            pushGmLog(tf("acc.insightLine", { name: charById[String(h.id)]?.name_cn || h.name, from: String(Math.max(0, h.rank - 1)), to: String(e.rank) }) + " · " + t("acc.insightHint"));
-          } catch (err) {
-            pushGmLog(String(err));
-          }
-        }
         setHeroEdit((prev) => ({ ...prev, [h.id]: {} }));
-        loadOwned();
+        await loadOwned();
       },
     });
   };
@@ -1788,7 +1775,7 @@ export default function App() {
                         <div className="text-[10px] text-slate-500">id {h.id}</div>
                       </div>
                       <div className="shrink-0 text-[11px] text-slate-400">
-                        Lv<b className="text-slate-200">{h.level}</b> · {t("acc.insight")}{" "}
+                        Lv<b className="text-slate-200">{h.level}</b> · <span title={t("acc.insightRange")}>{t("acc.insight")}</span>{" "}
                         <b className="text-slate-200">{Math.max(0, h.rank - 1)}</b> · {t("acc.reso")}{" "}
                         <b className="text-slate-200">{h.resonance}</b> · {t("acc.portrait")}
                         <b className="text-slate-200">{h.portraitLevel}</b>
@@ -1797,12 +1784,6 @@ export default function App() {
                         <label className="text-[10px] text-slate-500">{t("acc.level")}</label>
                         <input className={numCls} value={e.level ?? ""} placeholder={String(h.level)}
                           onChange={(ev) => setHeroEdit((p) => ({ ...p, [h.id]: { ...p[h.id], level: ev.target.value.replace(/[^\d]/g, "") } }))} />
-                        <label className="text-[10px] text-slate-500">{t("acc.insight")}</label>
-                        <input className={numCls} title={t("acc.insightRange")} value={e.rank ?? ""} placeholder={String(Math.max(0, h.rank - 1))}
-                          onChange={(ev) => {
-                            const v = ev.target.value.replace(/[^\d]/g, "");
-                            setHeroEdit((p) => ({ ...p, [h.id]: { ...p[h.id], rank: v === "" ? "" : String(Math.min(3, Number(v))) } }));
-                          }} />
                         <label className="text-[10px] text-slate-500">{t("acc.reso")}</label>
                         <input className={numCls} value={e.reso ?? ""} placeholder={String(h.resonance)}
                           onChange={(ev) => setHeroEdit((p) => ({ ...p, [h.id]: { ...p[h.id], reso: ev.target.value.replace(/[^\d]/g, "") } }))} />

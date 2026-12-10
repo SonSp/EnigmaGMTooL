@@ -2047,32 +2047,6 @@ async fn hero_ranks(app: AppHandle, player_uid: i64) -> CmdResult<Vec<(i32, i32,
     .await
 }
 
-/// 设置角色洞悉等级（heroes.rank，1~4）。
-/// enigma 的 GM 没有洞悉命令，`hero level` 只会按等级反推洞悉，故此处直接写库。
-#[tauri::command]
-async fn hero_set_rank(app: AppHandle, hero_id: i32, player_uid: i64, rank: i32) -> CmdResult<()> {
-    if !(1..=4).contains(&rank) {
-        return Err("洞悉等级需在 1~4 之间".into());
-    }
-    blocking(move || {
-        auto_backup(&app, "改角色洞悉前");
-        let path = db_file(&app)?;
-        let conn = rusqlite::Connection::open(&path).map_err(|e| format!("打开数据库失败: {e}"))?;
-        let _ = conn.busy_timeout(Duration::from_secs(5));
-        let n = conn
-            .execute(
-                "UPDATE heroes SET rank=?1 WHERE user_id=?2 AND hero_id=?3",
-                rusqlite::params![rank, player_uid, hero_id],
-            )
-            .map_err(|e| format!("写入 heroes 失败: {e}"))?;
-        if n == 0 {
-            return Err(format!("账号内没有角色 {hero_id}"));
-        }
-        Ok(())
-    })
-    .await
-}
-
 #[tauri::command]
 async fn equip_delete(app: AppHandle, uid: i64, player_uid: i64) -> CmdResult<()> {
     blocking(move || {
@@ -2195,7 +2169,6 @@ fn main() {
             log_ui_crash,
             inventory,
             hero_ranks,
-            hero_set_rank,
             equip_delete,
             equip_set,
             send_mail
