@@ -12,6 +12,16 @@ configuration files and the database.
 
 ---
 
+## Screenshots
+
+| Launch | First-run setup |
+| :---: | :---: |
+| ![Launch](docs/screenshots/launch.png) | ![Onboarding](docs/screenshots/onboarding.png) |
+
+| Items | Characters | Psychubes |
+| :---: | :---: | :---: |
+| ![Items](docs/screenshots/items.png) | ![Characters](docs/screenshots/characters.png) | ![Psychubes](docs/screenshots/psychubes.png) |
+
 ## 1. Scope
 
 This tool does not include the server itself. It requires an **already deployed enigma server**.

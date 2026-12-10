@@ -11,6 +11,16 @@
 
 ---
 
+## 界面预览
+
+| 启动页 | 首次配置引导 |
+| :---: | :---: |
+| ![启动页](docs/screenshots/launch.png) | ![引导](docs/screenshots/onboarding.png) |
+
+| 物品图鉴 | 角色图鉴 | 心相图鉴 |
+| :---: | :---: | :---: |
+| ![物品图鉴](docs/screenshots/items.png) | ![角色图鉴](docs/screenshots/characters.png) | ![心相图鉴](docs/screenshots/psychubes.png) |
+
 ## 1. 适用范围
 
 本工具不包含服务端本体，需在**已部署完成的 enigma 服务端**环境中使用。
