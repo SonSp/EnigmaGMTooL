@@ -26,6 +26,11 @@ configuration files and the database.
 
 This tool does not include the server itself. It requires an **already deployed enigma server**.
 
+It is a graphical front-end for the GM capabilities that enigma already provides: no server code is
+modified, and all operations go through its HTTP API, the GM bridge, or the local database.
+
+Upstream project: https://github.com/yoncodes/enigma
+
 | Item | Requirement |
 |---|---|
 | Operating system | Windows 10 / 11 (64-bit) |

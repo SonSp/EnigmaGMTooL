@@ -25,6 +25,10 @@
 
 本工具不包含服务端本体，需在**已部署完成的 enigma 服务端**环境中使用。
 
+本项目是对 enigma 自带 GM 功能的图形化封装，不修改服务端代码，仅通过其 HTTP 接口、GM 桥接与本地数据库完成操作。
+
+enigma 项目地址：https://github.com/yoncodes/enigma
+
 | 项目 | 要求 |
 |---|---|
 | 操作系统 | Windows 10 / 11（64 位） |
