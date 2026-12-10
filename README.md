@@ -1,86 +1,91 @@
 # EnigmaGMTooL
 
-[English](README.md) | [简体中文](README_CN.md)
+English | [简体中文](README_CN.md)
 
-A desktop manager for **enigma**, a reverse-engineered private server for *Reverse: 1999*.
+A desktop management tool for **enigma**, a server implementation for *Reverse: 1999*.
 
-Start and stop the server with one click, run GM commands from a real UI, browse item / character /
-psychube catalogs, grant resources in bulk, back up saves, and manage banners.
+It provides server process management, a GM command console, item and character catalogs,
+bulk resource delivery, save backups and banner configuration, reducing the need to hand-edit
+configuration files and the database.
 
-> Built for **your own self-hosted server**. Not affiliated with the game publisher or the enigma upstream project.
+> This is an independent tool. It is not affiliated with or endorsed by the game developer or the enigma upstream project.
 
 ---
 
-## Requirements
+## 1. Scope
 
-| | |
+This tool does not include the server itself. It requires an **already deployed enigma server**.
+
+| Item | Requirement |
 |---|---|
-| OS | Windows 10 / 11 (64-bit) |
-| WebView2 | Included in Windows 11; on Windows 10 install the [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) if missing |
-| Server | A working enigma server (`sdkserver.exe`, `gameserver.exe`, `muipserver.exe`, `config.toml`, `data`) |
+| Operating system | Windows 10 / 11 (64-bit) |
+| Runtime | WebView2 Runtime (included in Windows 11; install it on Windows 10 if missing) |
+| Server | Deployed enigma server; the directory must contain `sdkserver.exe`, `gameserver.exe`, `muipserver.exe`, `config.toml` and `data` |
+| Client | Patched game client; the directory must contain `reverse1999.exe` and `launcher.exe` |
 
-No .NET, Python or Rust runtime required — the app ships as a single executable.
-
----
-
-## Quick start
-
-1. Download `EnigmaGMTooL-windows-x64.zip` from [Releases](../../releases) and extract it anywhere writable
-2. Run `EnigmaGMTooL.exe`
-3. The first launch shows a short guide:
-   - pick the **server folder** (the one holding `gameserver.exe`, `config.toml` and `data`)
-   - pick the **client folder** (the one holding `reverse1999.exe` and the patched `launcher.exe`)
-4. Click **Start server** and wait for all four port indicators to turn green
-5. Click **Launch game** — a UAC prompt appears because the patch needs administrator rights
-
-Settings live in `settings.json` next to the executable, logs in `logs\`, save backups in `backups\`.
+The application is distributed as a single executable and requires no .NET, Python or Rust runtime.
 
 ---
 
-## Optional artwork pack
+## 2. Installation and first-run configuration
 
-Character **full-body art** (135 images) and **outfit art** (269 images) are kept out of the main
-download and shipped as the `assets-art.zip` release asset (~174 MB).
+1. Download `EnigmaGMTooL-windows-x64.zip` from the Releases page and extract it into a writable directory.
+2. Start `EnigmaGMTooL.exe`. A configuration guide appears on first launch.
+3. Specify the server directory and the client directory. The application validates both and parses `config.toml`.
+4. Select **Start server** and wait until all four port indicators report ready.
+5. Select **Launch game**. This requires administrator privileges and raises a UAC prompt.
 
-1. Download `assets-art.zip` from the same release
-2. **Extract it into the `data` folder** — it adds files under `data\chars\`
-3. Restart the app
-
-Without it the app shows “No artwork” placeholders; every other feature is unaffected.
+Settings are stored in `settings.json` beside the executable, logs in `logs\`, and save backups in `backups\`.
 
 ---
 
-## Features
+## 3. Optional artwork pack
 
-| Page | What it does |
+Character artwork (135 images) and outfit artwork (269 images) are large and therefore not bundled
+with the main package. They are published as `assets-art.zip` (approximately 174 MB) in the same release.
+
+Installation:
+
+1. Download `assets-art.zip`.
+2. Extract it into the application's `data` directory; files are added under `data\chars\`.
+3. Restart the application.
+
+Without the pack, the interface displays placeholders in the corresponding positions; all other
+functionality is unaffected.
+
+---
+
+## 4. Features
+
+| Module | Description |
 |---|---|
-| **Launch** | Start / stop every server process (including ones started outside the app), launch the game, inspect port usage, follow live logs with ANSI codes stripped |
-| **GM Console** | Clear stages (single / whole chapter / all main chapters), grant materials by type, edit character stats, run arbitrary commands; destructive actions sit behind a three-step confirmation |
-| **Items** | 226 materials and currencies with icons, Chinese plus official English names, rarity and **current owned amount**; multi-select and bulk grant |
-| **Characters** | 143 characters (incl. 8 unreleased on global), avatar + full artwork + outfits; ownership and portray art clearly marked |
-| **Psychubes** | 112 five- and six-star psychubes; “My psychubes” lists level / break / refine with per-item editing and deletion |
-| **My Roster** | Reads the account’s characters and lets you edit level, resonance and portray |
-| **Save data** | Manual backup, restore (refused while the server runs), automatic backup before mail and batch GM |
-| **Banners** | 198 historical banners grouped by major then minor version, with official cover art; tick the ones you want and write them back to `config.toml` |
+| Launch | Start and stop server processes (including instances not started by this application), launch the client, inspect port usage, follow logs in real time (ANSI control sequences are stripped) |
+| GM Console | Stage clearing (single stage, whole chapter or all main chapters), material delivery by type, character stat editing, arbitrary command execution; destructive actions require three-step confirmation |
+| Items | 226 materials and currencies with icons, Chinese and English names, rarity and current owned quantity; multi-select bulk delivery |
+| Characters | 143 characters (including 8 not yet released on the global client) with avatar, artwork and outfits, plus ownership and portray-art indicators |
+| Psychubes | 112 five- and six-star psychubes; “My psychubes” supports per-item level, break and refine editing, and removal of duplicate instances |
+| My Roster | Reads the account's characters and edits level, resonance and portray level |
+| Save data | Manual backup and restore (restore is blocked while the server runs); automatic backup before mail delivery or batch GM |
+| Banners | 198 historical banners grouped by major and minor version with official cover art; selections are written back to `config.toml` |
 
-The UI ships in **Chinese / English** with **dark / light** themes.
+The interface is available in Chinese and English, with dark and light themes.
 
 ---
 
-## How grants are delivered
+## 5. Delivery channels
 
 | Content | Channel |
 |---|---|
-| Items / currencies / psychubes / power | **In-game mail** — a single mail carries everything; open the mailbox and press “Claim all”. Mail is only pulled when the game **returns to the main menu and enters the world again**. Need it instantly? Choose **Direct grant** instead. |
-| Characters / outfits | Direct GM command |
+| Items, currencies, psychubes, power items | In-game mail. A single mail can carry the full payload; claim it with “Claim all” in the mailbox. Mail is delivered when the server is re-entered, so it appears only after returning to the main menu and entering the world again. For immediate delivery, use **Direct grant** |
+| Characters, outfits | Direct GM command |
 
-Every grant asks for a second confirmation; wholly destructive actions need three.
+Every delivery requires a second confirmation; destructive actions require three.
 
 ---
 
-## Data folder
+## 6. Data directory
 
-Everything under `data/` is plain CSV plus images — open it in Excel and edit freely:
+All files under `data/` are standard CSV files and image assets and can be edited with any spreadsheet application:
 
 ```
 data/
@@ -93,68 +98,71 @@ data/
 ├─ pools.csv        id,cand,pick,pnote,major,version,ptype,name_cn,name_en,start,end,up,cover
 ├─ icons/           item icons, {id}.png
 ├─ psycubes/        psychube icons, {id}.png
-├─ chars/           avatars {id}.png (artwork lives in assets-art.zip)
+├─ chars/           character avatars, {id}.png (artwork is provided in assets-art.zip)
 └─ pool_covers/     banner covers, p{n}.jpg
 ```
 
-- `id` must be a real server id; `type` is `item` / `currency` / `equipment` / …
-- `rare` is a number **1–6**, rendered as stars
-- `material=1` marks enhancement material (repeatable); `0` means a unique psychube
-- Missing icons fall back to a placeholder — nothing breaks
+Field conventions:
 
-Edit the CSVs and restart the app; no rebuild needed.
+- `id` must match the identifier used by the server; `type` is one of `item`, `currency`, `equipment`, and so on.
+- `rare` is a number from **1 to 6**, rendered as stars.
+- `material=1` marks a repeatable enhancement material; `0` marks a unique psychube.
+- Missing icons fall back to a placeholder and do not affect functionality.
 
----
-
-## FAQ
-
-**A port is already in use?**
-The launch page lists the owning process name and PID. **Stop all** terminates whatever holds those
-ports — including processes the app did not start.
-
-**Login keeps returning 401?**
-enigma rotates the token on every successful login while the client does not persist it. After a
-disconnect, sign in again with the e-mail option to get a fresh token.
-
-**Mail was sent but nothing shows up in game?**
-Mail is only pulled when you re-enter the world — go back to the main menu and enter the game again.
-For instant delivery use **Direct grant**.
-
-**Restoring a save fails?**
-Stop the server first. The app automatically backs up the current save before restoring.
-
-**Banner or config changes have no effect?**
-Edits to `config.toml` require a **server restart**.
+Changes take effect after restarting the application; no rebuild is required.
 
 ---
 
-## Build from source
+## 7. Troubleshooting
+
+**A port is already in use**
+The launch page lists the occupying process name and PID. **Stop all** terminates the processes holding
+those ports, including instances not started by this application.
+
+**Login repeatedly returns 401**
+enigma rotates the token after every successful login, while the client does not persist it. After a
+disconnect, sign in again using the e-mail login method to obtain a new token.
+
+**Mail was sent but does not appear in game**
+Mail is synchronised only when the game world is re-entered. Return to the main menu and enter again.
+For immediate delivery, use **Direct grant**.
+
+**Save restore fails**
+Stop the server first. The application backs up the current save automatically before restoring.
+
+**Banner or configuration changes do not take effect**
+Changes to `config.toml` require a server restart.
+
+---
+
+## 8. Building from source
 
 ```powershell
 # Prerequisites: Node.js 18+, Rust (MSVC toolchain), WebView2
 npm install
-npm run tauri:build        # runs `tsc --noEmit` first, then bundles
+npm run tauri:build        # runs tsc --noEmit first, then bundles
 # output: src-tauri/target/release/enigma-launcher.exe
 ```
 
-> If `NODE_OPTIONS` carries a preload script that prints to stdout, clear it first
-> (`cmd /c "set NODE_OPTIONS=&& npm install"`), otherwise esbuild’s version probe fails.
+If `NODE_OPTIONS` contains a preload script that writes to standard output, clear it before building,
+otherwise the esbuild version probe fails: `cmd /c "set NODE_OPTIONS=&& npm install"`.
 
-Pushing a `v*` tag triggers `.github/workflows/release.yml`, which builds the executable and attaches
+Pushing a `v*` tag triggers `.github/workflows/release.yml`, which builds the application and attaches
 `EnigmaGMTooL-windows-x64.zip` to the release.
 
 ---
 
-## Disclaimer
+## 9. Disclaimer
 
-- For **personal, self-hosted** use only. Commercial use is prohibited.
-- Not affiliated with or endorsed by the game publisher (Bluepoch) or the enigma upstream project.
-- This repository contains **no server binaries** and no game patches.
-- Names and icons under `data/` belong to their respective rights holders and are used for local
-  catalog display only. If redistribution is restricted where you live, delete the image files —
-  the app still works.
-- You are responsible for anything you change in your save. Use the **Save data** page.
+- This tool is intended for research and personal use on self-hosted servers. Commercial use is prohibited.
+- It is not affiliated with or endorsed by the game developer or the enigma upstream project.
+- This repository contains no server program and no client patch.
+- Names and icons under `data/` are the property of their respective rights holders and are used for
+  local catalog display only. If redistribution is restricted in your jurisdiction, delete the image
+  files; the application remains functional.
+- Any consequences of modifying save data with this tool are the responsibility of the user.
+  Use the backup functions in the **Save data** module.
 
-## License
+## 10. License
 
 [GPL-3.0](LICENSE)
