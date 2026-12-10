@@ -41,6 +41,13 @@ struct Settings {
     auto_backup: bool,
     /// 备份保留份数
     keep_backups: usize,
+    /// 关闭服务端后自动备份一次（默认开启）
+    #[serde(default = "default_true")]
+    backup_on_stop: bool,
+}
+
+fn default_true() -> bool {
+    true
 }
 
 impl Default for Settings {
@@ -52,6 +59,7 @@ impl Default for Settings {
             player_uid: String::new(),
             auto_backup: true,
             keep_backups: 20,
+            backup_on_stop: true,
         }
     }
 }
@@ -557,7 +565,7 @@ fn start_sync(app: &AppHandle) -> Result<String, String> {
     Ok(session.display().to_string())
 }
 
-fn stop_sync(app: &AppHandle) -> Result<(), String> {
+fn stop_sync(app: &AppHandle) -> Result<Option<String>, String> {
     let state = app.state::<AppState>();
     let settings = settings_of(app);
     let ports = ports_of(&settings);
@@ -581,7 +589,21 @@ fn stop_sync(app: &AppHandle) -> Result<(), String> {
             let _ = no_window(&mut cmd).output();
         }
     }
-    Ok(())
+
+    // 关闭后自动备份一次存档（默认开启）
+    if settings.backup_on_stop {
+        // 给文件句柄一点释放时间，避免读到 -wal 未落盘的中间状态
+        std::thread::sleep(Duration::from_millis(600));
+        match backup_create(app, "关闭服务端后") {
+            Ok(meta) => Ok(Some(meta.file)),
+            Err(e) => {
+                eprintln!("关闭后自动备份失败: {e}");
+                Ok(None)
+            }
+        }
+    } else {
+        Ok(None)
+    }
 }
 
 fn tail_sync(app: &AppHandle, which: &str, lines: usize) -> String {
@@ -1736,6 +1758,7 @@ async fn save_settings(state: State<'_, AppState>, settings: Settings) -> CmdRes
         player_uid: settings.player_uid.trim().to_string(),
         auto_backup: settings.auto_backup,
         keep_backups: settings.keep_backups.clamp(1, 200),
+        backup_on_stop: settings.backup_on_stop,
     };
     persist_settings(&clean)?;
     {
@@ -1770,7 +1793,7 @@ async fn start_server(app: AppHandle) -> CmdResult<String> {
 }
 
 #[tauri::command]
-async fn stop_server(app: AppHandle) -> CmdResult<()> {
+async fn stop_server(app: AppHandle) -> CmdResult<Option<String>> {
     blocking(move || stop_sync(&app)).await
 }
 
@@ -2006,6 +2029,50 @@ async fn dex_data_dir() -> CmdResult<String> {
 
 // ── 库存读取 / 邮件发放 ──
 
+/// 读账号内角色的洞悉等级（heroes.rank）；MUIP 的 /api/heroes 不含该字段
+#[tauri::command]
+async fn hero_ranks(app: AppHandle, player_uid: i64) -> CmdResult<Vec<(i32, i32, i32)>> {
+    blocking(move || {
+        let path = db_file(&app)?;
+        let conn = rusqlite::Connection::open(&path).map_err(|e| format!("打开数据库失败: {e}"))?;
+        let _ = conn.busy_timeout(Duration::from_secs(5));
+        let mut st = conn
+            .prepare("SELECT hero_id, COALESCE(rank,1), COALESCE(level,1) FROM heroes WHERE user_id=?1")
+            .map_err(|e| format!("查询 heroes 失败: {e}"))?;
+        let rows = st
+            .query_map([player_uid], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))
+            .map_err(|e| format!("读取 heroes 失败: {e}"))?;
+        Ok(rows.filter_map(Result::ok).collect())
+    })
+    .await
+}
+
+/// 设置角色洞悉等级（heroes.rank，1~4）。
+/// enigma 的 GM 没有洞悉命令，`hero level` 只会按等级反推洞悉，故此处直接写库。
+#[tauri::command]
+async fn hero_set_rank(app: AppHandle, hero_id: i32, player_uid: i64, rank: i32) -> CmdResult<()> {
+    if !(1..=4).contains(&rank) {
+        return Err("洞悉等级需在 1~4 之间".into());
+    }
+    blocking(move || {
+        auto_backup(&app, "改角色洞悉前");
+        let path = db_file(&app)?;
+        let conn = rusqlite::Connection::open(&path).map_err(|e| format!("打开数据库失败: {e}"))?;
+        let _ = conn.busy_timeout(Duration::from_secs(5));
+        let n = conn
+            .execute(
+                "UPDATE heroes SET rank=?1 WHERE user_id=?2 AND hero_id=?3",
+                rusqlite::params![rank, player_uid, hero_id],
+            )
+            .map_err(|e| format!("写入 heroes 失败: {e}"))?;
+        if n == 0 {
+            return Err(format!("账号内没有角色 {hero_id}"));
+        }
+        Ok(())
+    })
+    .await
+}
+
 #[tauri::command]
 async fn equip_delete(app: AppHandle, uid: i64, player_uid: i64) -> CmdResult<()> {
     blocking(move || {
@@ -2127,6 +2194,8 @@ fn main() {
             dex_data_dir,
             log_ui_crash,
             inventory,
+            hero_ranks,
+            hero_set_rank,
             equip_delete,
             equip_set,
             send_mail
