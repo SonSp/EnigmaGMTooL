@@ -150,6 +150,8 @@ type BackupMeta = {
   items: number;
   equips: number;
   users: number;
+  /** 各章已通关关数，如 "101:16,102:15"（v0.1.2 起才有） */
+  chapters?: string;
 };
 
 const KIND_LABEL: Record<number, string> = {
@@ -2193,6 +2195,9 @@ export default function App() {
                       </div>
                       <div className="text-[10px] text-slate-500">
                         {(b.size / 1024 / 1024).toFixed(2)} MB · {tf("bk.stats", { u: b.users, h: b.heroes, i: b.items, e: b.equips })}
+                      </div>
+                      <div className="truncate text-[10px] text-slate-500">
+                        {t("bk.chapters")}：{b.chapters ? b.chapters.split(",").map((x) => x.replace(":", "章 ")).join(" · ") : t("bk.noChapters")}
                       </div>
                     </div>
                     <Btn tone="ghost" className="!px-2 !py-1 text-[11px]" onClick={() => setRestoreTarget(b)}>
