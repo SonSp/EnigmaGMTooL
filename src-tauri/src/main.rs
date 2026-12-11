@@ -1222,6 +1222,9 @@ struct BackupMeta {
     items: i64,
     equips: i64,
     users: i64,
+    /// 各章已通关关数，如 "101:16,102:15,105:21"
+    #[serde(default)]
+    chapters: String,
 }
 
 fn backup_dir() -> PathBuf {
@@ -1230,8 +1233,35 @@ fn backup_dir() -> PathBuf {
     dir
 }
 
+#[repr(C)]
+#[allow(non_snake_case)]
+struct SYSTEMTIME {
+    wYear: u16,
+    wMonth: u16,
+    wDayOfWeek: u16,
+    wDay: u16,
+    wHour: u16,
+    wMinute: u16,
+    wSecond: u16,
+    wMilliseconds: u16,
+}
+
+#[link(name = "kernel32")]
+extern "system" {
+    fn GetLocalTime(lpSystemTime: *mut SYSTEMTIME);
+}
+
+/// 备份文件名用 **本地时间**（旧实现用 UTC，比本地少 8 小时）
 fn stamp_name() -> String {
-    chrono_like_now()
+    let mut st = SYSTEMTIME {
+        wYear: 0, wMonth: 0, wDayOfWeek: 0, wDay: 0,
+        wHour: 0, wMinute: 0, wSecond: 0, wMilliseconds: 0,
+    };
+    unsafe { GetLocalTime(&mut st) };
+    format!(
+        "{:04}{:02}{:02}-{:02}{:02}{:02}",
+        st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute, st.wSecond
+    )
 }
 
 /// 读取一个 db 的统计（只读）
@@ -1263,7 +1293,28 @@ fn backup_create(app: &AppHandle, note: &str) -> Result<BackupMeta, String> {
         dst = dir.join(format!("sonetto-{}-{}.db", stamp_name(), n));
         n += 1;
     }
-    fs::copy(&src, &dst).map_err(|e| format!("复制存档失败: {e}"))?;
+    // 一致性快照：优先 VACUUM INTO（不会拷到写了一半的页），失败再退回文件复制
+    let vacuum_ok = (|| -> bool {
+        let Ok(conn) = rusqlite::Connection::open_with_flags(
+            &src,
+            rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
+        ) else {
+            return false;
+        };
+        let target = dst.display().to_string();
+        if target.contains('\'') {
+            return false;
+        }
+        conn.execute("VACUUM INTO ?1", rusqlite::params![target]).is_ok()
+    })();
+    if !vacuum_ok {
+        fs::copy(&src, &dst).map_err(|e| format!("复制存档失败: {e}"))?;
+    }
+    // 校验：坏备份直接报错，而不是静默存一份废档
+    if !db_integrity_ok(&dst) {
+        let _ = fs::remove_file(&dst);
+        return Err("备份校验失败（integrity_check 未通过），已删除该备份".into());
+    }
     let (h, i, e, u) = db_stats(&dst);
     let meta = BackupMeta {
         file: dst.file_name().unwrap_or_default().to_string_lossy().to_string(),
@@ -1274,6 +1325,7 @@ fn backup_create(app: &AppHandle, note: &str) -> Result<BackupMeta, String> {
         items: i,
         equips: e,
         users: u,
+        chapters: db_chapter_progress(&dst),
     };
     let _ = fs::write(
         dir.join(format!("{}.json", meta.file)),
@@ -1281,6 +1333,40 @@ fn backup_create(app: &AppHandle, note: &str) -> Result<BackupMeta, String> {
     );
     prune_backups(app);
     Ok(meta)
+}
+
+/// 备份完整性校验
+fn db_integrity_ok(path: &Path) -> bool {
+    let Ok(conn) = rusqlite::Connection::open_with_flags(
+        path,
+        rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
+    ) else {
+        return false;
+    };
+    conn.query_row("PRAGMA integrity_check", [], |r| r.get::<_, String>(0))
+        .map(|v| v.eq_ignore_ascii_case("ok"))
+        .unwrap_or(false)
+}
+
+/// 各章已通关关数摘要，如 "101:16,102:15,105:21"
+fn db_chapter_progress(path: &Path) -> String {
+    let Ok(conn) = rusqlite::Connection::open_with_flags(
+        path,
+        rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
+    ) else {
+        return String::new();
+    };
+    let Ok(mut st) = conn.prepare(
+        "SELECT chapter_id, COUNT(*) FROM user_dungeons WHERE star > 0 GROUP BY chapter_id ORDER BY chapter_id",
+    ) else {
+        return String::new();
+    };
+    let rows = st.query_map([], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, i64>(1)?)));
+    let Ok(rows) = rows else { return String::new() };
+    rows.filter_map(Result::ok)
+        .map(|(c, n)| format!("{c}:{n}"))
+        .collect::<Vec<_>>()
+        .join(",")
 }
 
 fn prune_backups(app: &AppHandle) {
@@ -1296,7 +1382,25 @@ fn prune_backups(app: &AppHandle) {
                 .unwrap_or(false)
         })
         .collect();
-    files.sort();
+    // 按真实创建时间排序（旧实现按文件名排序，UTC/重名后缀会排错）
+    files.sort_by_key(|p| {
+        let meta = p.with_extension("db.json");
+        let from_meta = fs::read_to_string(&meta)
+            .ok()
+            .and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok())
+            .and_then(|v| v.get("created_at").and_then(|x| x.as_i64()))
+            .unwrap_or(0);
+        if from_meta > 0 {
+            from_meta
+        } else {
+            p.metadata()
+                .ok()
+                .and_then(|m| m.modified().ok())
+                .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+                .map(|d| d.as_millis() as i64)
+                .unwrap_or(0)
+        }
+    });
     if files.len() > keep {
         for old in &files[..files.len() - keep] {
             let _ = fs::remove_file(old);
@@ -1343,6 +1447,7 @@ fn backup_list_sync(app: &AppHandle) -> Result<Vec<BackupMeta>, String> {
                     items: i,
                     equips: e,
                     users: u,
+                    chapters: db_chapter_progress(&p),
                 }
             });
         meta.file = file;
@@ -1374,6 +1479,7 @@ fn backup_preview_sync(app: &AppHandle, file: &str) -> Result<BackupMeta, String
         items: i,
         equips: e,
         users: u,
+        chapters: db_chapter_progress(&p),
     })
 }
 
