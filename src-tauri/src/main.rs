@@ -41,6 +41,9 @@ struct Settings {
     auto_backup: bool,
     /// 备份保留份数
     keep_backups: usize,
+    /// 关键快照（GM/邮件等操作前）保留份数，不是无限
+    #[serde(default = "default_keep_pinned")]
+    keep_pinned: usize,
     /// 关闭服务端后自动备份一次（默认开启）
     #[serde(default = "default_true")]
     backup_on_stop: bool,
@@ -48,6 +51,10 @@ struct Settings {
 
 fn default_true() -> bool {
     true
+}
+
+fn default_keep_pinned() -> usize {
+    50
 }
 
 impl Default for Settings {
@@ -59,6 +66,7 @@ impl Default for Settings {
             player_uid: String::new(),
             auto_backup: true,
             keep_backups: 20,
+            keep_pinned: 50,
             backup_on_stop: true,
         }
     }
@@ -1380,10 +1388,15 @@ fn backup_meta_json(p: &Path) -> serde_json::Value {
 /// - **关键操作前的快照永久保留**（备注含 GM / 邮件 / 心相 / 洞悉）
 /// - 其余按 **meta.created_at**（真实创建时间）从旧到新清理，保留最近 keep 份
 fn prune_backups(app: &AppHandle) {
-    let keep = settings_of(app).keep_backups.max(1);
+    let settings = settings_of(app);
+    let keep = settings.keep_backups.max(1);
+    let keep_pinned = settings.keep_pinned.max(5);
     let dir = backup_dir();
     let Ok(rd) = fs::read_dir(&dir) else { return };
+
     let mut normal: Vec<(i64, PathBuf)> = Vec::new();
+    let mut pinned: Vec<(i64, PathBuf)> = Vec::new();
+
     for p in rd.filter_map(Result::ok).map(|e| e.path()) {
         let is_db = p
             .extension()
@@ -1393,10 +1406,7 @@ fn prune_backups(app: &AppHandle) {
             continue;
         }
         let meta = backup_meta_json(&p);
-        let note = meta.get("note").and_then(|x| x.as_str()).unwrap_or("");
-        if note.contains("GM") || note.contains("邮件") || note.contains("心相") || note.contains("洞悉") {
-            continue; // 关键快照不参与清理
-        }
+        let note = meta.get("note").and_then(|x| x.as_str()).unwrap_or("").to_string();
         let ts = meta.get("created_at").and_then(|x| x.as_i64()).unwrap_or_else(|| {
             p.metadata()
                 .ok()
@@ -1405,15 +1415,36 @@ fn prune_backups(app: &AppHandle) {
                 .map(|d| d.as_millis() as i64)
                 .unwrap_or(0)
         });
-        normal.push((ts, p));
+        let is_key = note.contains("GM")
+            || note.contains("邮件")
+            || note.contains("心相")
+            || note.contains("洞悉");
+        if is_key {
+            pinned.push((ts, p));
+        } else {
+            normal.push((ts, p));
+        }
     }
+
+    // 普通备份：保留最近 keep 份
     normal.sort_by_key(|(ts, _)| *ts);
     let over = normal.len().saturating_sub(keep);
     for (_, old) in normal.into_iter().take(over) {
-        let sidecar = PathBuf::from(format!("{}.json", old.display()));
-        let _ = fs::remove_file(&old);
-        let _ = fs::remove_file(sidecar);
+        remove_backup_file(&old);
     }
+
+    // 关键快照：保留最近 keep_pinned 份（可配置，不是无限）
+    pinned.sort_by_key(|(ts, _)| *ts);
+    let over = pinned.len().saturating_sub(keep_pinned);
+    for (_, old) in pinned.into_iter().take(over) {
+        remove_backup_file(&old);
+    }
+}
+
+fn remove_backup_file(old: &Path) {
+    let sidecar = PathBuf::from(format!("{}.json", old.display()));
+    let _ = fs::remove_file(old);
+    let _ = fs::remove_file(sidecar);
 }
 
 fn backup_list_sync(app: &AppHandle) -> Result<Vec<BackupMeta>, String> {
@@ -1898,6 +1929,7 @@ async fn save_settings(state: State<'_, AppState>, settings: Settings) -> CmdRes
         player_uid: settings.player_uid.trim().to_string(),
         auto_backup: settings.auto_backup,
         keep_backups: settings.keep_backups.clamp(1, 200),
+        keep_pinned: settings.keep_pinned.clamp(5, 500),
         backup_on_stop: settings.backup_on_stop,
     };
     persist_settings(&clean)?;

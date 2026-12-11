@@ -11,6 +11,7 @@ type Settings = {
   player_uid: string;
   auto_backup: boolean;
   keep_backups: number;
+  keep_pinned: number;
   backup_on_stop: boolean;
 };
 type PortState = { label: string; port: number; listening: boolean; owner: string | null };
@@ -283,6 +284,7 @@ export default function App() {
     player_uid: "",
     auto_backup: true,
     keep_backups: 20,
+  keep_pinned: 50,
   backup_on_stop: true,
   });
   const [probe, setProbe] = useState<Probe | null>(null);
@@ -1018,7 +1020,7 @@ export default function App() {
       <aside className="flex w-40 shrink-0 flex-col gap-1 border-r border-[var(--line)] bg-[var(--side)] p-3">
         <div className="mb-3 px-1">
           <div className="text-sm font-semibold tracking-tight">{t("app.name")}</div>
-          <div className="text-[10px] text-slate-500">v0.1.2</div>
+          <div className="text-[10px] text-slate-500">v0.1.3</div>
         </div>
         {(
           [
@@ -2173,6 +2175,17 @@ export default function App() {
                   onChange={async (e) => {
                     const v = Math.max(1, Math.min(200, Number(e.target.value.replace(/[^\d]/g, "")) || 1));
                     const next = { ...settings, keep_backups: v };
+                    setSettings(next);
+                    await invoke("save_settings", { settings: next });
+                  }}
+                />
+                <span className="text-slate-500" title={t("bk.keepPinnedHint")}>{t("bk.keepPinned")}</span>
+                <input
+                  className={numCls + " !w-16"}
+                  value={settings.keep_pinned}
+                  onChange={async (e) => {
+                    const v = Math.max(5, Math.min(500, Number(e.target.value.replace(/[^\d]/g, "")) || 5));
+                    const next = { ...settings, keep_pinned: v };
                     setSettings(next);
                     await invoke("save_settings", { settings: next });
                   }}

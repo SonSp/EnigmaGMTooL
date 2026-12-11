@@ -117,6 +117,8 @@ const DICT: Record<string, Entry> = {
   "bk.now": { zh: "立即备份", en: "Back up now" },
   "bk.notePlaceholder": { zh: "备注（可空，例如「发邮件前」）", en: "Note (optional, e.g. before mail)" },
   "bk.auto": { zh: "发邮件 / 批量 GM 前自动备份", en: "Auto-back up before mail & batch GM" },
+  "bk.keepPinned": { zh: "关键备份保留", en: "Key snapshots" },
+  "bk.keepPinnedHint": { zh: "GM / 发信 / 心相 操作前的快照单独保留份数（默认 50）", en: "Snapshots taken before GM / mail / psychube operations (default 50)" },
   "bk.keep": { zh: "保留份数", en: "Keep" },
   "bk.list": { zh: "备份列表", en: "Backups" },
   "bk.empty": { zh: "还没有备份", en: "No backups yet" },
