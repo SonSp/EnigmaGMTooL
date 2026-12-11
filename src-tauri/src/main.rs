@@ -943,7 +943,7 @@ fn send_mail_sync(
         .collect::<Vec<_>>()
         .join("|");
 
-    auto_backup(app, "发邮件前");
+    auto_backup(app, "发邮件前")?;
     let path = db_file(app)?;
     let conn = rusqlite::Connection::open(&path).map_err(|e| format!("打开数据库失败: {e}"))?;
     let _ = conn.busy_timeout(Duration::from_secs(5));
@@ -1369,44 +1369,50 @@ fn db_chapter_progress(path: &Path) -> String {
         .join(",")
 }
 
+fn backup_meta_json(p: &Path) -> serde_json::Value {
+    fs::read_to_string(p.with_extension("db.json"))
+        .ok()
+        .and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok())
+        .unwrap_or(serde_json::Value::Null)
+}
+
+/// 清理旧备份：
+/// - **关键操作前的快照永久保留**（备注含 GM / 邮件 / 心相 / 洞悉）
+/// - 其余按 **meta.created_at**（真实创建时间）从旧到新清理，保留最近 keep 份
 fn prune_backups(app: &AppHandle) {
     let keep = settings_of(app).keep_backups.max(1);
     let dir = backup_dir();
     let Ok(rd) = fs::read_dir(&dir) else { return };
-    let mut files: Vec<PathBuf> = rd
-        .filter_map(Result::ok)
-        .map(|e| e.path())
-        .filter(|p| {
-            p.extension()
-                .map(|x| x.eq_ignore_ascii_case("db"))
-                .unwrap_or(false)
-        })
-        .collect();
-    // 按真实创建时间排序（旧实现按文件名排序，UTC/重名后缀会排错）
-    files.sort_by_key(|p| {
-        let meta = p.with_extension("db.json");
-        let from_meta = fs::read_to_string(&meta)
-            .ok()
-            .and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok())
-            .and_then(|v| v.get("created_at").and_then(|x| x.as_i64()))
-            .unwrap_or(0);
-        if from_meta > 0 {
-            from_meta
-        } else {
+    let mut normal: Vec<(i64, PathBuf)> = Vec::new();
+    for p in rd.filter_map(Result::ok).map(|e| e.path()) {
+        let is_db = p
+            .extension()
+            .map(|x| x.eq_ignore_ascii_case("db"))
+            .unwrap_or(false);
+        if !is_db {
+            continue;
+        }
+        let meta = backup_meta_json(&p);
+        let note = meta.get("note").and_then(|x| x.as_str()).unwrap_or("");
+        if note.contains("GM") || note.contains("邮件") || note.contains("心相") || note.contains("洞悉") {
+            continue; // 关键快照不参与清理
+        }
+        let ts = meta.get("created_at").and_then(|x| x.as_i64()).unwrap_or_else(|| {
             p.metadata()
                 .ok()
-                .and_then(|m| m.modified().ok())
+                .and_then(|md| md.modified().ok())
                 .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
                 .map(|d| d.as_millis() as i64)
                 .unwrap_or(0)
-        }
-    });
-    if files.len() > keep {
-        for old in &files[..files.len() - keep] {
-            let _ = fs::remove_file(old);
-            let sidecar = PathBuf::from(format!("{}.json", old.display()));
-            let _ = fs::remove_file(sidecar);
-        }
+        });
+        normal.push((ts, p));
+    }
+    normal.sort_by_key(|(ts, _)| *ts);
+    let over = normal.len().saturating_sub(keep);
+    for (_, old) in normal.into_iter().take(over) {
+        let sidecar = PathBuf::from(format!("{}.json", old.display()));
+        let _ = fs::remove_file(&old);
+        let _ = fs::remove_file(sidecar);
     }
 }
 
@@ -1521,12 +1527,40 @@ fn backup_restore_sync(app: &AppHandle, file: &str) -> Result<String, String> {
 }
 
 /// 发邮件 / 批量 GM 前的自动备份（失败不阻塞主流程）
-fn auto_backup(app: &AppHandle, note: &str) {
-    let enabled = settings_of(app).auto_backup;
-    if !enabled {
-        return;
+/// 自动备份：**不再吞掉错误**。失败会重试 3 次，仍失败则写 backups/backup-error.log，
+/// 并把错误返回给调用方（GM 命令会把它显示在界面上）。
+fn auto_backup(app: &AppHandle, note: &str) -> Result<(), String> {
+    if !settings_of(app).auto_backup {
+        return Ok(());
     }
-    let _ = backup_create(app, note);
+    let mut last = String::new();
+    for attempt in 1..=3 {
+        match backup_create(app, note) {
+            Ok(_) => return Ok(()),
+            Err(e) => {
+                last = e;
+                std::thread::sleep(Duration::from_millis(250 * attempt as u64));
+            }
+        }
+    }
+    let dir = backup_dir();
+    let _ = fs::create_dir_all(&dir);
+    let line = format!(
+        "{}  备份失败(重试3次)  备注={}  错误={}\n",
+        stamp_name(),
+        note,
+        last
+    );
+    let _ = fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(dir.join("backup-error.log"))
+        .and_then(|mut f| {
+            use std::io::Write as _;
+            f.write_all(line.as_bytes())
+        });
+    eprintln!("自动备份失败: {last}");
+    Err(last)
 }
 
 // ────────────────────────────── 图鉴数据（本地 CSV）─────────────────
@@ -1992,7 +2026,7 @@ async fn gm_heroes(app: AppHandle, player_uid: i64) -> CmdResult<serde_json::Val
 #[tauri::command]
 async fn gm_exec(app: AppHandle, player_uid: String, command: String) -> CmdResult<serde_json::Value> {
     blocking(move || {
-        auto_backup(&app, "GM 操作前");
+        auto_backup(&app, "GM 操作前")?;
         gm_exec_sync(&app, &player_uid, &command)
     })
     .await
@@ -2006,7 +2040,14 @@ struct BatchResult {
 }
 
 fn gm_batch_sync(app: &AppHandle, uid: &str, cmds: &[String]) -> Vec<BatchResult> {
-    auto_backup(app, "批量 GM 前");
+    // 备份失败 → 直接中止，不执行任何 GM 命令（避免"以为有备份其实没有"）
+    if let Err(e) = auto_backup(app, "批量 GM 前") {
+        return vec![BatchResult {
+            command: "(自动备份)".to_string(),
+            retcode: -1,
+            message: format!("自动备份失败，已中止本次 GM 操作：{e}"),
+        }];
+    }
     let mut out = Vec::new();
     for c in cmds {
         match gm_exec_sync(app, uid, c) {
@@ -2156,7 +2197,7 @@ async fn hero_ranks(app: AppHandle, player_uid: i64) -> CmdResult<Vec<(i32, i32,
 #[tauri::command]
 async fn equip_delete(app: AppHandle, uid: i64, player_uid: i64) -> CmdResult<()> {
     blocking(move || {
-        auto_backup(&app, "删除心相前");
+        auto_backup(&app, "删除心相前")?;
         equip_delete_sync(&app, uid, player_uid)
     })
     .await
@@ -2172,7 +2213,7 @@ async fn equip_set(
     refine_lv: i32,
 ) -> CmdResult<()> {
     blocking(move || {
-        auto_backup(&app, "改心相数值前");
+        auto_backup(&app, "改心相数值前")?;
         equip_set_sync(&app, uid, player_uid, level, break_lv, refine_lv)
     })
     .await
