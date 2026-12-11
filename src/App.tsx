@@ -1875,7 +1875,7 @@ export default function App() {
                           className={`${numCls} !w-14`}
                           value={e.portrait ?? String(h.portraitLevel)}
                           onChange={(ev) => setHeroEdit((p) => ({ ...p, [h.id]: { ...p[h.id], portrait: ev.target.value } }))}>
-                          {Array.from({ length: (h.maxDestinyRank ?? 4) + 1 }, (_, i) => i).map((n) => (
+                          {[0, 1, 2, 3, 4, 5].map((n) => (
                             <option key={n} value={n}>
                               {n}
                             </option>

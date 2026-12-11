@@ -283,6 +283,7 @@ const DICT: Record<string, Entry> = {
   "acc.portrait": { zh: "塑造", en: "Portray" },
   "acc.destiny": { zh: "狂想", en: "Destiny" },
   "acc.stone": { zh: "狂想选择", en: "Stone" },
+  "acc.stoneNone": { zh: "不装", en: "None" },
   "acc.emptyHint": {
     zh: "点上方「读取账号角色」（需服务端已启动、玩家在线或已建号）",
     en: "Use “Load roster” above (server must be running and the account created)",
