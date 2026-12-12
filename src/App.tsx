@@ -1020,7 +1020,7 @@ export default function App() {
       <aside className="flex w-40 shrink-0 flex-col gap-1 border-r border-[var(--line)] bg-[var(--side)] p-3">
         <div className="mb-3 px-1">
           <div className="text-sm font-semibold tracking-tight">{t("app.name")}</div>
-          <div className="text-[10px] text-slate-500">v0.1.3</div>
+          <div className="text-[10px] text-slate-500">v0.1.4</div>
         </div>
         {(
           [
