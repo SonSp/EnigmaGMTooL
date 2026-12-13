@@ -208,3 +208,23 @@ body {
 .theme-light .hover\:bg-\[\#16202d\]:hover {
   background-color: #f1f5f9;
 }
+
+/* 浅色主题 Toast 配色 */
+.theme-light .bg-emerald-950\/90 {
+  background-color: #ecfdf5;
+}
+.theme-light .text-emerald-200 {
+  color: #065f46;
+}
+.theme-light .border-emerald-500\/40 {
+  border-color: #34d399;
+}
+.theme-light .bg-rose-950\/90 {
+  background-color: #fff1f2;
+}
+.theme-light .text-rose-200 {
+  color: #9f1239;
+}
+.theme-light .border-rose-500\/40 {
+  border-color: #fb7185;
+}
